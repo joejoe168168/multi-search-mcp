@@ -1,0 +1,63 @@
+# SearchHub configuration. Copy to searchhub.yaml and edit.
+# Everything except listen/data_dir/admin_token/public_mcp/keys can also be
+# changed live in the admin UI (Routing page); UI changes are stored in the
+# database and take precedence over this file until you click "Reset to file defaults".
+
+listen: 127.0.0.1:8790      # MCP at http://HOST/mcp, admin UI at http://HOST/
+data_dir: ./data            # SQLite database (keys, usage, activity) — keep it private
+# admin_token: ""           # admin UI password; generated on first run if empty
+#                           # (or set SEARCHHUB_ADMIN_TOKEN)
+# public_mcp: false         # allow /mcp without an agent token on a non-localhost address (not recommended)
+# public_url: https://search.example.com   # set when behind a reverse proxy; turns off keyless access
+
+# Keys can be added here, through environment variables
+# (TAVILY_API_KEYS, EXA_API_KEYS, PARALLEL_API_KEYS, BRAVE_API_KEYS,
+#  FIRECRAWL_API_KEYS, JINA_API_KEYS — comma or newline separated),
+# or — easiest — in the admin UI. Keys from this file/env are imported on every start.
+keys:
+  tavily: []
+  exa: []
+  parallel: []
+
+search:
+  strategy: fallback        # fallback (cheapest) | fanout (query several, merge)
+  order: [tavily, exa, parallel, brave, firecrawl, jina]
+  rotation: priority        # priority | round_robin | weighted
+  fanout_count: 3
+  max_results: 8
+  snippet_chars: 700
+  total_timeout: 45s
+  cache_ttl: 10m
+  max_key_attempts: 4       # keys tried per provider before moving on
+
+extract:
+  order: [tavily, exa, parallel, jina, firecrawl]
+  max_chars: 20000
+  cache_ttl: 30m
+
+key_policy:
+  rate_limit_cooldown: 60s  # doubled on repeated 429s (max x16); Retry-After wins if longer
+  quota_cooldown: 24h       # out of credits; Tavily/Firecrawl keys are re-enabled early when their usage API shows credits
+  invalid_cooldown: 168h
+  breaker_threshold: 3      # consecutive 5xx/timeouts before pausing a provider
+  breaker_cooldown: 2m
+
+providers:
+  tavily:
+    key_strategy: round_robin   # round_robin | fill_first | least_used
+    default_depth: basic        # fast | basic | advanced
+    timeout: 30s
+    # daily_limit: 0            # per-key request caps (0 = unlimited)
+    # monthly_limit: 0
+  exa:
+    default_depth: basic
+  parallel:
+    default_depth: basic
+    timeout: 45s
+  # brave:
+  #   disabled: true
+  # jina:
+  #   base_url: ""             # override API endpoint (proxies)
+
+log_queries: true
+log_retention_days: 30

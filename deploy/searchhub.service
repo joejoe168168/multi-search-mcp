@@ -1,0 +1,20 @@
+# systemd user unit. Install:
+#   cp deploy/searchhub.service ~/.config/systemd/user/
+#   (edit the paths below)
+#   systemctl --user daemon-reload && systemctl --user enable --now searchhub
+#   loginctl enable-linger $USER     # keep it running after you log out / start at boot
+[Unit]
+Description=SearchHub - multi-provider, multi-key web search MCP server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/multi-search-mcp
+ExecStart=%h/multi-search-mcp/bin/searchhub serve -config %h/multi-search-mcp/searchhub.yaml
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,10 @@
+/bin/
+/data/
+searchhub.yaml
+*.db
+*.db-*
+DEPLOY.local.md
+*.local.md
+.env
+__pycache__/
+*.pyc

@@ -1,0 +1,7 @@
+# Caddy gets and renews the certificate automatically.
+# Set public_url: https://search.example.com in searchhub.yaml.
+search.example.com {
+	reverse_proxy 127.0.0.1:8790 {
+		flush_interval -1
+	}
+}
